@@ -32,10 +32,14 @@ $sh = New-Object -ComObject WScript.Shell
 $noi = @([Environment]::GetFolderPath('Desktop'), (Join-Path ([Environment]::GetFolderPath('StartMenu')) 'Programs'))
 foreach ($p in $noi) {
     if (-not (Test-Path $p)) { continue }
-    $l = $sh.CreateShortcut((Join-Path $p "$ten.lnk"))
+    # WScript.Shell khong luu duoc ten co dau -> luu ten ASCII roi doi ten
+    $tam_lnk = Join-Path $p 'TroLyAI_tam.lnk'; $that = Join-Path $p "$ten.lnk"
+    $l = $sh.CreateShortcut($tam_lnk)
     $l.TargetPath = $exe; $l.WorkingDirectory = $dich; $l.IconLocation = "$exe,0"
     $l.Description = 'Tro Ly AI: viet kich ban, tao anh, tac vu tren may'
     $l.Save()
+    if (Test-Path -LiteralPath $that) { Remove-Item -LiteralPath $that -Force }
+    Rename-Item -LiteralPath $tam_lnk -NewName "$ten.lnk"
 }
 Write-Host "Xong! Da cai vao: $dich" -ForegroundColor Green
 Write-Host "Shortcut '$ten' da co tren Desktop. App tu kiem tra ban moi moi lan mo."
